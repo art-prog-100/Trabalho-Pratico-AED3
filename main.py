@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 #definindo o tamanho do grafo feito no input
 linhas = int(input("digite o número de linhas: " ))
 colunas = int(input("digite o número de colunas: "))
@@ -12,3 +13,6 @@ for i in range(linhas):
       
      
  
+=======
+
+>>>>>>> 88ad0e01bad9be11bff5bcbe46f8a1869cf5fee7
