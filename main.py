@@ -1,18 +1,13 @@
-<<<<<<< HEAD
-#definindo o tamanho do grafo feito no input
-linhas = int(input("digite o número de linhas: " ))
-colunas = int(input("digite o número de colunas: "))
+import sys
 
-i = 0
-j = 0
+toy = sys.argv[1]
+mapa = []
 
-grafo = [["" for j in range(colunas)] for i in range(linhas)]
-for i in range(linhas):
-  for j in range(colunas):
-      grafo[i][j] = str(input())
-      
-     
- 
-=======
+with open(toy, "r") as arquivo:
+    for linha in arquivo:
+        linha_limpa = linha.strip()  # remove o \n do final
+        mapa.append(linha_limpa)
 
->>>>>>> 88ad0e01bad9be11bff5bcbe46f8a1869cf5fee7
+
+print( "número de linhas do mapa:" , len(mapa), "quantidade de colunas no mapa:", len(mapa[0]))
+
