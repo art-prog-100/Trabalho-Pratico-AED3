@@ -55,8 +55,18 @@ def construir_grafo(mapa):
     linhas = len(mapa)
     colunas = len(mapa[0])
     numVertices = linhas * colunas 
-    
     grafo = ListaAdjacencias(numVertices)
+    
+    portais = []
+
+    #loop só para localizar os portais
+    for i in range(linhas):
+        for j in range(colunas):
+          if mapa[i][j] == "T":
+            indice = i * colunas + j
+            portais.append(indice)
+            #adicionar indice à lista portais
+      
     
     for i in range(linhas):
         for j in range(colunas):
@@ -70,4 +80,14 @@ def construir_grafo(mapa):
             
                 if ni >= 0 and ni < linhas and nj >= 0 and nj < colunas and mapa[ni][nj] != '#':
                     v2 = ni * colunas + nj
+                    
+                    if v2 == portais[0]:
+                      v2 = portais[1]
+                    elif v2 == portais[1]:
+                      v2 = portais[0]
+                    custos = {"W":7,"S":4,"G":1,"T":0,"F":0,"I":0}
+                    peso = custos[mapa[ni][nj]]
+                    grafo.addAresta(v1,v2,peso)
+            
+    return grafo
             

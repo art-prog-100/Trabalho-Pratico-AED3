@@ -1,4 +1,5 @@
 import sys
+from grafo import ListaAdjacencias, construir_grafo
 
 def ler_mapa(toy):
     mapa = []
@@ -40,6 +41,9 @@ def main():
     toy = sys.argv[1]
     mapa = ler_mapa(toy)
     validar_mapa(mapa)
+    
+    grafo = construir_grafo(mapa)
+    grafo.printGrafo()
     
 if __name__ == "__main__": 
     main()
