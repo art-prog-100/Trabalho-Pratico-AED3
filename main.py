@@ -49,7 +49,18 @@ def validar_mapa(mapa):
     if total_T != 2:
         print("erro: deve haver exatamente doid portais")
     
+def reconstruir_caminho(prev, s, f):
+    caminho = []
+    atual = f
 
+    while atual != s:
+        caminho.append(atual)
+        atual = prev[atual]
+    caminho.append(s)
+    
+    caminho.reverse()
+    
+    return caminho
 
 
 def main():
@@ -69,6 +80,9 @@ def main():
     print("--- Testando Dijkstra ---")
     dist_dijkstra, prev_dijkstra = dijkstra(grafo, s)
     print(f"Custo para o destino (F): {dist_dijkstra[f]}")
+    
+    caminho = reconstruir_caminho(prev_dijkstra, s, f)
+    print(caminho)
     
     print("\n--- Testando Bellman-Ford ---")
     dist_bf, prev_bf = bellman_ford(grafo, s)
