@@ -119,7 +119,7 @@ def main():
         return
 
     arquivo_mapa = sys.argv[1]
-    mapa = ler_mapa(arquivo_mapa) # <-- Altere aqui para usar a variável arquivo_mapa
+    mapa = ler_mapa(arquivo_mapa) 
     validar_mapa(mapa)
     
     grafo = construir_grafo(mapa)
