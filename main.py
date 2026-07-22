@@ -1,4 +1,5 @@
 import sys
+import time
 from grafo import ListaAdjacencias, construir_grafo
 from algoritmos import dijkstra, bellman_ford, floyd_warshall
 
@@ -62,6 +63,55 @@ def reconstruir_caminho(prev, s, f):
     
     return caminho
 
+def reconstruir_caminho_fw(prev, s, f):
+    # Se o destino for inacessível
+    if prev.get((s, f)) is None:
+        return [s]
+        
+    caminho = [f]
+    atual = f
+    
+    while atual != s:
+        # No Floyd-Warshall padrão da disciplina, prev[(i, j)] armazena o vértice 
+        # que precede j no caminho vindo de i.
+        atual = prev[(s, atual)]
+        if atual is None:
+            break
+        caminho.append(atual)
+        
+    caminho.reverse()
+    return caminho
+
+def executar_e_medir(algoritmo, *args):
+    inicio = time.time()
+    dist, prev = algoritmo(*args)
+    fim = time.time()
+    tempo_execucao = fim - inicio
+    return dist, prev, tempo_execucao
+
+
+def gerar_saida(mapa, caminho, colunas, nome_arquivo):
+    # Transforma cada linha do mapa em uma lista de caracteres para permitir alterações
+    mapa_modificado = [list(linha) for linha in mapa]
+    
+    # Percorre cada vértice/índice que faz parte do caminho mínimo encontrado
+    for idx in caminho:
+        # Converte o índice linear de volta para coordenadas (linha, coluna) da matriz
+        i = idx // colunas
+        j = idx % colunas
+        
+        caractere_atual = mapa_modificado[i][j]
+        
+        # O caractere só vira '*' se não for Início (I), Fim (F) ou Portal (T)
+        if caractere_atual not in ['I', 'F', 'T']:
+            mapa_modificado[i][j] = '*'
+            
+    # Escreve o resultado final em um novo arquivo de texto
+    with open(nome_arquivo, 'w') as arquivo:
+        for linha in mapa_modificado:
+            arquivo.write("".join(linha) + "\n")
+
+
 
 def main():
     if len(sys.argv) < 2:
@@ -69,28 +119,41 @@ def main():
         return
 
     arquivo_mapa = sys.argv[1]
-    mapa = ler_mapa(arquivo_mapa)
+    mapa = ler_mapa(arquivo_mapa) # <-- Altere aqui para usar a variável arquivo_mapa
+    validar_mapa(mapa)
     
-    # Constrói o grafo a partir do mapa lido
     grafo = construir_grafo(mapa)
-    
-    # Identifica o vértice inicial (I) e final (F)
     s, f = encontrar_posicoes(mapa)
+    colunas = len(mapa[0])
     
-    print("--- Testando Dijkstra ---")
-    dist_dijkstra, prev_dijkstra = dijkstra(grafo, s)
-    print(f"Custo para o destino (F): {dist_dijkstra[f]}")
+    print("--------------------------------------------------")
+    print("Algoritmo de Dijkstra:")
+    dist_dijkstra, prev_dijkstra, tempo_d = executar_e_medir(dijkstra, grafo, s)
+    print(f"Custo: {dist_dijkstra[f]}")
+    print(f"Tempo execução: {tempo_d:.4f} s")
+    caminho_d = reconstruir_caminho(prev_dijkstra, s, f)
+    gerar_saida(mapa, caminho_d, colunas, "saida_dijkstra.txt")
+    print("--------------------------------------------------")
+    print("Algoritmo de Bellman-Ford:")
+    dist_bf, prev_bf, tempo_bf = executar_e_medir(bellman_ford, grafo, s)
+    print(f"Custo: {dist_bf[f]}")
+    print(f"Tempo execução: {tempo_bf:.4f} s")
+    caminho_bf = reconstruir_caminho(prev_bf, s, f)
+    gerar_saida(mapa, caminho_bf, colunas, "saida_bellman_ford.txt")
     
-    caminho = reconstruir_caminho(prev_dijkstra, s, f)
-    print(caminho)
+    print("--------------------------------------------------")
+    print("Algoritmo de Floyd-Warshall:")
+    dist_fw, prev_fw, tempo_fw = executar_e_medir(floyd_warshall, grafo)
     
-    print("\n--- Testando Bellman-Ford ---")
-    dist_bf, prev_bf = bellman_ford(grafo, s)
-    print(f"Custo para o destino (F): {dist_bf[f]}")
+    print(f"Custo: {dist_fw[(s, f)]}")
+    print(f"Tempo execução: {tempo_fw:.4f} s")
     
-    print("\n--- Testando Floyd-Warshall ---")
-    dist_fw, prev_fw = floyd_warshall(grafo)
-    # No Floyd-Warshall, a distância entre a origem 's' e o destino 'f' é acessada por tupla (s, f)
-    print(f"Custo para o destino (F): {dist_fw[(s, f)]}")
+    caminho_fw = reconstruir_caminho_fw(prev_fw, s, f)
+    gerar_saida(mapa, caminho_fw, colunas, "saida_floyd_warshall.txt")
+    print("Arquivo 'saida_floyd_warshall.txt' gerado com sucesso!")
+    print("--------------------------------------------------")
+  
+
+
 if __name__ == "__main__": 
     main()
