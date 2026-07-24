@@ -2,6 +2,9 @@ import sys
 import time
 from grafo import ListaAdjacencias, construir_grafo
 from algoritmos import dijkstra, bellman_ford, floyd_warshall
+from concurrent.futures import ProcessPoolExecutor, TimeoutError
+
+
 
 def ler_mapa(toy):
     mapa = []
@@ -35,7 +38,7 @@ def validar_mapa(mapa):
         if len(linha) != len(mapa[0]):
             print("erro mapa não retangular")
         
-        
+         
         #contando a quantidade de caracteres, I, T e F
         total_I = total_I + linha.count("I")
         total_T = total_T + linha.count("T")
@@ -82,13 +85,18 @@ def reconstruir_caminho_fw(prev, s, f):
     caminho.reverse()
     return caminho
 
-def executar_e_medir(algoritmo, *args):
+def executar_e_medir(algoritmo, *args, limite=600.0):
     inicio = time.time()
-    dist, prev = algoritmo(*args)
-    fim = time.time()
-    tempo_execucao = fim - inicio
+    with ProcessPoolExecutor(max_workers=1) as executor:
+        future = executor.submit(algoritmo, *args)
+        try:
+            dist, prev = future.result(timeout=limite)
+        except TimeoutError:
+            print("Tempo limite alcançado")
+            executor.shutdown(wait=False, cancel_futures=True)
+            return None, None, limite
+    tempo_execucao = time.time() - inicio
     return dist, prev, tempo_execucao
-
 
 def gerar_saida(mapa, caminho, colunas, nome_arquivo):
     # Transforma cada linha do mapa em uma lista de caracteres para permitir alterações
